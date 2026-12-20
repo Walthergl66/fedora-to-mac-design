@@ -1,89 +1,75 @@
 #!/usr/bin/env bash
 set -euo pipefail
+root="$(cd -- "$(dirname -- "$0")" && pwd)"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/fedora-to-mac-design"
+config="${XDG_CONFIG_HOME:-$HOME/.config}"
+mkdir -p "$state" "$config/gtk-3.0" "$config/gtk-4.0"
+command -v gsettings >/dev/null || { echo 'Falta gsettings (GNOME).' >&2; exit 1; }
+command -v python3 >/dev/null || { echo 'Falta Python 3.' >&2; exit 1; }
 
-state_dir="${XDG_STATE_HOME:-$HOME/.local/state}/fedora-to-mac-design"
-config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
-mkdir -p "$state_dir" "$config_dir/gtk-3.0" "$config_dir/gtk-4.0"
-
-if ! command -v gsettings >/dev/null || ! command -v python3 >/dev/null; then
-  echo "Se requieren gsettings y Python 3." >&2
-  exit 1
-fi
-
-if [[ ! -f "$state_dir/settings.json" ]]; then
-  python3 - "$state_dir/settings.json" <<'PY'
+if [[ ! -f "$state/settings.json" ]]; then
+  python3 - "$state/settings.json" <<'PY'
 import json, subprocess, sys
-keys = [
-    ("org.gnome.desktop.wm.preferences", "button-layout"),
-    ("org.gnome.desktop.interface", "font-name"),
-    ("org.gnome.desktop.interface", "document-font-name"),
-    ("org.gnome.desktop.interface", "monospace-font-name"),
-    ("org.gnome.desktop.wm.preferences", "titlebar-font"),
-    ("org.gnome.desktop.interface", "gtk-theme"),
-    ("org.gnome.desktop.interface", "icon-theme"),
-    ("org.gnome.desktop.interface", "cursor-theme"),
-    ("org.gnome.shell", "app-picker-layout"),
-    ("org.gnome.mutter", "dynamic-workspaces"),
-]
-data = {}
-for schema, key in keys:
-    result = subprocess.run(["gsettings", "get", schema, key], check=True, text=True, capture_output=True)
-    data[f"{schema}|{key}"] = result.stdout.strip()
-with open(sys.argv[1], "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=2)
+keys=[('org.gnome.desktop.wm.preferences','button-layout'),('org.gnome.desktop.interface','font-name'),('org.gnome.desktop.interface','document-font-name'),('org.gnome.desktop.interface','monospace-font-name'),('org.gnome.desktop.wm.preferences','titlebar-font'),('org.gnome.desktop.interface','gtk-theme'),('org.gnome.desktop.interface','icon-theme'),('org.gnome.desktop.interface','cursor-theme'),('org.gnome.shell','app-picker-layout'),('org.gnome.shell','enabled-extensions'),('org.gnome.mutter','dynamic-workspaces')]
+d={f'{s}|{k}':subprocess.run(['gsettings','get',s,k],check=True,text=True,capture_output=True).stdout.strip() for s,k in keys}
+with open(sys.argv[1],'w',encoding='utf-8') as f: json.dump(d,f,indent=2)
 PY
   for gtk in gtk-3.0 gtk-4.0; do
-    file="$config_dir/$gtk/gtk.css"
-    if [[ -f "$file" ]]; then cp -p "$file" "$state_dir/$gtk-gtk.css"; else touch "$state_dir/$gtk-gtk.css.was-absent"; fi
+    f="$config/$gtk/gtk.css"
+    if [[ -f "$f" ]]; then cp -p "$f" "$state/$gtk.css"; else touch "$state/$gtk.css.absent"; fi
   done
-  dock_schema="$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
-  if [[ -d "$dock_schema" || -d /usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas ]] && command -v dconf >/dev/null; then
-    dconf dump /org/gnome/shell/extensions/dash-to-dock/ > "$state_dir/dash-to-dock.ini"
-    touch "$state_dir/dash-to-dock-backed-up"
-  fi
+  font_target="$HOME/.local/share/fonts/codex-inter"
+  if [[ -d "$font_target" ]]; then touch "$state/inter-font-directory-existed"; else touch "$state/inter-font-directory-absent"; fi
+  for entry in 'dash-to-dock@micxgx.gmail.com:/org/gnome/shell/extensions/dash-to-dock' 'just-perfection-desktop@just-perfection:/org/gnome/shell/extensions/just-perfection'; do
+    uuid="${entry%%:*}"; path="${entry#*:}"
+    if [[ -d "$HOME/.local/share/gnome-shell/extensions/$uuid" || -d "/usr/share/gnome-shell/extensions/$uuid" ]]; then dconf dump "$path/" > "$state/$uuid.dconf"; touch "$state/$uuid.present"; fi
+  done
+fi
+
+font_source="$root/../fonts/inter"
+font_target="$HOME/.local/share/fonts/codex-inter"
+if [[ -f "$font_source/InterVariable.ttf" && ! -d "$font_target" ]]; then
+  mkdir -p "$font_target"
+  install -m 0644 "$font_source/InterVariable.ttf" "$font_target/InterVariable.ttf"
+  install -m 0644 "$font_source/InterVariable-Italic.ttf" "$font_target/InterVariable-Italic.ttf"
+  install -m 0644 "$font_source/LICENSE.txt" "$font_target/LICENSE.txt"
+  fc-cache -f "$font_target" >/dev/null
 fi
 
 gsettings set org.gnome.desktop.wm.preferences button-layout 'close,minimize,maximize:'
 gsettings set org.gnome.shell app-picker-layout '[]'
 gsettings set org.gnome.mutter dynamic-workspaces true
-
-if fc-match 'Inter' --format='%{family}' 2>/dev/null | grep -qi 'Inter'; then
-  gsettings set org.gnome.desktop.interface font-name 'Inter 11'
-  gsettings set org.gnome.desktop.interface document-font-name 'Inter 12'
-  gsettings set org.gnome.desktop.wm.preferences titlebar-font 'Inter SemiBold 11'
+if command -v fc-match >/dev/null && fc-match 'Inter Variable' --format='%{family}' 2>/dev/null | grep -qi 'Inter'; then
+  gsettings set org.gnome.desktop.interface font-name 'Inter Variable 11'
+  gsettings set org.gnome.desktop.interface document-font-name 'Inter Variable 12'
+  gsettings set org.gnome.desktop.wm.preferences titlebar-font 'Inter Variable SemiBold 11'
 fi
-
-if [[ -d "$HOME/.local/share/themes/WhiteSur-Dark" || -d /usr/share/themes/WhiteSur-Dark ]]; then
-  gsettings set org.gnome.desktop.interface gtk-theme 'WhiteSur-Dark'
-fi
-if [[ -d "$HOME/.local/share/icons/WhiteSur-dark" || -d /usr/share/icons/WhiteSur-dark ]]; then
-  gsettings set org.gnome.desktop.interface icon-theme 'WhiteSur-dark'
-fi
+if [[ -d "$HOME/.local/share/themes/WhiteSur-Dark" || -d /usr/share/themes/WhiteSur-Dark ]]; then gsettings set org.gnome.desktop.interface gtk-theme 'WhiteSur-Dark'; fi
+if [[ -d "$HOME/.local/share/icons/WhiteSur-dark" || -d /usr/share/icons/WhiteSur-dark ]]; then gsettings set org.gnome.desktop.interface icon-theme 'WhiteSur-dark'; fi
+if [[ -d "$HOME/.local/share/icons/WhiteSur-cursors" ]]; then gsettings set org.gnome.desktop.interface cursor-theme 'WhiteSur-cursors'; fi
 
 for gtk in gtk-3.0 gtk-4.0; do
-  file="$config_dir/$gtk/gtk.css"
-  marker='/* Fedora to Mac Design: inactive window controls */'
-  if ! grep -Fq "$marker" "$file" 2>/dev/null; then
-    cat >> "$file" <<'CSS'
-
-/* Fedora to Mac Design: inactive window controls */
-windowcontrols > button:backdrop > image,
-headerbar button.titlebutton:backdrop > image {
-  opacity: 0;
-}
-CSS
-  fi
+  f="$config/$gtk/gtk.css"; marker='/* Fedora to Mac Design: inactive window controls */'
+  if ! grep -Fq "$marker" "$f" 2>/dev/null; then cat "$root/../styles/$gtk-inactive-controls.css" >> "$f"; fi
 done
 
-dock_schema="$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
-system_dock_schema="/usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
-if [[ -d "$dock_schema" || -d "$system_dock_schema" ]]; then
-  schema_args=()
-  if [[ -d "$dock_schema" ]]; then schema_args=(--schemadir "$dock_schema"); elif [[ -d "$system_dock_schema" ]]; then schema_args=(--schemadir "$system_dock_schema"); fi
-  gsettings "${schema_args[@]}" set org.gnome.shell.extensions.dash-to-dock dock-position 'BOTTOM'
-  gsettings "${schema_args[@]}" set org.gnome.shell.extensions.dash-to-dock dock-fixed false
-  gsettings "${schema_args[@]}" set org.gnome.shell.extensions.dash-to-dock autohide true
-  gsettings "${schema_args[@]}" set org.gnome.shell.extensions.dash-to-dock dash-max-icon-size 48
-fi
-
-echo "Estilo aplicado. Copia inicial: $state_dir"
+for entry in 'dash-to-dock@micxgx.gmail.com:org.gnome.shell.extensions.dash-to-dock' 'just-perfection-desktop@just-perfection:org.gnome.shell.extensions.just-perfection'; do
+  uuid="${entry%%:*}"; schema="${entry#*:}"; user_schema="$HOME/.local/share/gnome-shell/extensions/$uuid/schemas"; system_schema="/usr/share/gnome-shell/extensions/$uuid/schemas"
+  [[ -d "$user_schema" || -d "$system_schema" ]] || continue
+  args=(); if [[ -d "$user_schema" ]]; then args=(--schemadir "$user_schema"); else args=(--schemadir "$system_schema"); fi
+  if [[ "$schema" == org.gnome.shell.extensions.dash-to-dock ]]; then
+    gsettings "${args[@]}" set "$schema" dock-position 'BOTTOM'
+    gsettings "${args[@]}" set "$schema" dock-fixed false
+    gsettings "${args[@]}" set "$schema" autohide true
+    gsettings "${args[@]}" set "$schema" dash-max-icon-size 48
+    python3 - <<'PY'
+import ast,subprocess
+s='org.gnome.shell';v=ast.literal_eval(subprocess.run(['gsettings','get',s,'enabled-extensions'],check=True,text=True,capture_output=True).stdout.strip());u='dash-to-dock@micxgx.gmail.com'
+if u not in v: v.append(u); subprocess.run(['gsettings','set',s,'enabled-extensions',str(v)],check=True)
+PY
+  else
+    gsettings "${args[@]}" set "$schema" activities-button false
+    gsettings "${args[@]}" set "$schema" panel-size 28
+  fi
+done
+echo "GNOME/GTK listo. Respaldo: $state"

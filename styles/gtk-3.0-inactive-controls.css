@@ -1,0 +1,6 @@
+/* Keep inactive macOS-style controls as plain grey circles. */
+button.titlebutton.close:backdrop, button.titlebutton.minimize:backdrop, button.titlebutton.maximize:backdrop, headerbar button.titlebutton.close:backdrop, headerbar button.titlebutton.minimize:backdrop, headerbar button.titlebutton.maximize:backdrop { background-image: none; }
+button.titlebutton.close:backdrop > image, button.titlebutton.minimize:backdrop > image, button.titlebutton.maximize:backdrop > image, headerbar button.titlebutton.close:backdrop > image, headerbar button.titlebutton.minimize:backdrop > image, headerbar button.titlebutton.maximize:backdrop > image { background-image: none; color: transparent; opacity: 0; }
+/* GTK3 draws the circles on the button; hide the glyph image in all states. */
+headerbar button.image-button.titlebutton > image, headerbar button.titlebutton > image, button.image-button.titlebutton > image, button.titlebutton > image { opacity: 0; color: transparent; -gtk-icon-shadow: none; }
+headerbar button.image-button.titlebutton.close:backdrop, headerbar button.image-button.titlebutton.minimize:backdrop, headerbar button.image-button.titlebutton.maximize:backdrop, headerbar button.titlebutton.close:backdrop, headerbar button.titlebutton.minimize:backdrop, headerbar button.titlebutton.maximize:backdrop { background-image: none; }

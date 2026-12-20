@@ -1,5 +1,8 @@
+*.asar
 *.bak
 *.orig
-*.asar
 *.log
 *.swp
+.state/
+__pycache__/
+*.py[cod]
