@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="230" viewBox="0 0 440 230">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#465783"/><stop offset="1" stop-color="#222b43"/></linearGradient></defs>
+<rect width="440" height="230" rx="18" fill="url(#bg)"/><rect x="1" y="1" width="438" height="228" rx="18" fill="none" stroke="#fff" stroke-opacity=".14"/>
+<rect x="75" y="130" width="290" height="58" rx="18" fill="#161a23" fill-opacity=".66" stroke="#fff" stroke-opacity=".18"/>
+<g><rect x="96" y="144" width="32" height="32" rx="9" fill="#75b4e5"/><rect x="140" y="144" width="32" height="32" rx="9" fill="#d79b73"/><rect x="184" y="144" width="32" height="32" rx="9" fill="#76bea0"/><rect x="228" y="144" width="32" height="32" rx="9" fill="#a887d5"/><rect x="272" y="144" width="32" height="32" rx="9" fill="#e1be5b"/><rect x="316" y="144" width="32" height="32" rx="9" fill="#e27d85"/></g>
+<circle cx="112" cy="185" r="2" fill="#fff"/><circle cx="156" cy="185" r="2" fill="#fff"/><circle cx="200" cy="185" r="2" fill="#fff"/>
+<text x="220" y="92" text-anchor="middle" fill="#f3f5fa" font-family="sans-serif" font-size="17">Dock inferior discreto</text>
+</svg>

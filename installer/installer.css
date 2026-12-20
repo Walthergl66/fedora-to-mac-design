@@ -1,0 +1,7 @@
+.installer-heading { font-size: 30pt; font-weight: 700; }
+.section-heading { font-size: 17pt; font-weight: 650; margin-top: 6px; }
+.component-card { background: alpha(@card_bg_color, 0.78); border: 1px solid alpha(@borders, 0.6); border-radius: 16px; padding: 14px 16px; }
+.component-title { font-size: 12.5pt; font-weight: 650; }
+.hero-preview { border-radius: 18px; border: 1px solid alpha(@borders, 0.8); }
+.reference-thumb { border-radius: 11px; }
+.status-line { padding: 10px 12px; border-radius: 10px; background: alpha(@accent_bg_color, 0.10); }

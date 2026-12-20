@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="230" viewBox="0 0 440 230">
+<rect width="440" height="230" rx="18" fill="#252a34"/><rect x="1" y="1" width="438" height="228" rx="18" fill="none" stroke="#fff" stroke-opacity=".12"/>
+<text x="32" y="78" fill="#f4f5f8" font-family="Inter, sans-serif" font-size="42" font-weight="600">Inter</text>
+<text x="34" y="112" fill="#d6dbe4" font-family="Inter, sans-serif" font-size="16">Tipografía del sistema, clara y ligera</text>
+<path d="M34 136h370" stroke="#fff" stroke-opacity=".15"/>
+<text x="34" y="166" fill="#b9c2d1" font-family="Inter, sans-serif" font-size="14">ABCDEFGHIJKLMNÑOPQRSTUVWXYZ</text>
+<text x="34" y="190" fill="#b9c2d1" font-family="Inter, sans-serif" font-size="14">0123456789  ·  Fedora GNOME</text>
+</svg>

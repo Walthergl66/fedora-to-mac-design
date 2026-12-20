@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="230" viewBox="0 0 440 230">
+<rect width="440" height="230" rx="18" fill="#252a34"/><rect x="1" y="1" width="438" height="228" rx="18" fill="none" stroke="#fff" stroke-opacity=".12"/>
+<path d="M35 37h370v154H35z" rx="12" fill="#303640"/><path d="M35 49q0-12 12-12h346q12 0 12 12v20H35z" fill="#3b414c"/>
+<circle cx="57" cy="55" r="6" fill="#ff6058"/><circle cx="77" cy="55" r="6" fill="#ffbd2e"/><circle cx="97" cy="55" r="6" fill="#28c840"/>
+<path d="M166 84l60 62-29 2 17 39-15 7-18-38-18 23Z" fill="#f6f7fb" stroke="#161a22" stroke-width="5" stroke-linejoin="round"/>
+<path d="M276 111h82" stroke="#8ab4ff" stroke-width="4" stroke-linecap="round"/><path d="M276 128h59" stroke="#717b8c" stroke-width="4" stroke-linecap="round"/><path d="M276 145h73" stroke="#717b8c" stroke-width="4" stroke-linecap="round"/>
+<text x="220" y="211" text-anchor="middle" fill="#e4e8f0" font-family="sans-serif" font-size="14">Puntero del sistema y controles en la izquierda</text>
+</svg>
